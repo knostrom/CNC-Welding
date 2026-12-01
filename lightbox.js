@@ -1,19 +1,31 @@
 const lightbox = document.createElement("dialog");
 lightbox.className = "image-lightbox";
 lightbox.setAttribute("aria-labelledby", "image-lightbox-caption");
+lightbox.setAttribute("aria-describedby", "image-lightbox-scroll-hint");
 lightbox.innerHTML = `
-  <button class="image-lightbox__close" type="button" aria-label="Close enlarged image" autofocus>×</button>
-  <figure>
-    <img class="image-lightbox__image" alt="">
-    <figcaption class="image-lightbox__caption" id="image-lightbox-caption"></figcaption>
-  </figure>
+  <button class="image-lightbox__close" type="button" aria-label="Close enlarged image" autofocus>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6 6l12 12M18 6 6 18"></path>
+    </svg>
+  </button>
+  <div class="image-lightbox__scroll">
+    <figure>
+      <img class="image-lightbox__image" alt="">
+      <figcaption class="image-lightbox__caption" id="image-lightbox-caption"></figcaption>
+      <p class="image-lightbox__scroll-hint" id="image-lightbox-scroll-hint">For oversized images: Hold Shift while using the scroll wheel to scroll horizontally.</p>
+    </figure>
+  </div>
 `;
 document.body.append(lightbox);
 
 const lightboxImage = lightbox.querySelector(".image-lightbox__image");
 const lightboxCaption = lightbox.querySelector(".image-lightbox__caption");
+const lightboxCleanupDelay = 240;
+let imageCleanupTimeout;
 
 function openLightbox(src, alt, caption) {
+  window.clearTimeout(imageCleanupTimeout);
+  imageCleanupTimeout = undefined;
   lightboxImage.src = src;
   lightboxImage.alt = alt;
   lightboxCaption.textContent = caption;
@@ -92,5 +104,10 @@ lightbox.addEventListener("click", (event) => {
 });
 
 lightbox.addEventListener("close", () => {
-  lightboxImage.removeAttribute("src");
+  imageCleanupTimeout = window.setTimeout(() => {
+    if (!lightbox.open) {
+      lightboxImage.removeAttribute("src");
+    }
+    imageCleanupTimeout = undefined;
+  }, lightboxCleanupDelay);
 });

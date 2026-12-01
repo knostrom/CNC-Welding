@@ -11,6 +11,10 @@ settings.innerHTML = `
       <span>Improve Contrast</span>
       <input type="checkbox" data-setting="improve-contrast">
     </label>
+    <label class="settings-option">
+      <span>Reduce Motion</span>
+      <input type="checkbox" data-setting="reduced-motion">
+    </label>
   </div>
   <button class="settings-button" type="button" aria-label="Settings" aria-expanded="false" aria-controls="site-settings-menu">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -47,6 +51,8 @@ controls.forEach((control) => {
     root.dataset.theme = "dark";
   } else if (enabled && name === "improve-contrast") {
     root.dataset.contrast = "high";
+  } else if (enabled && name === "reduced-motion") {
+    root.dataset.motion = "reduce";
   }
 
   control.addEventListener("change", () => {
@@ -62,6 +68,12 @@ controls.forEach((control) => {
         root.dataset.contrast = "high";
       } else {
         delete root.dataset.contrast;
+      }
+    } else if (name === "reduced-motion") {
+      if (active) {
+        root.dataset.motion = "reduce";
+      } else {
+        delete root.dataset.motion;
       }
     }
     saveSetting(name, active);
