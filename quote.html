@@ -105,79 +105,6 @@
         line-height: 1.6;
       }
 
-      .quote-estimator {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
-        padding: 20px;
-        border: 1px solid var(--rule);
-        background: var(--panel);
-      }
-
-      .quote-estimator:not([hidden]) {
-        animation: quote-estimator-appear 240ms ease-out both;
-        transform-origin: top center;
-      }
-
-      @keyframes quote-estimator-appear {
-        from {
-          opacity: 0;
-          transform: translateY(-8px) scale(0.98);
-        }
-
-        to {
-          opacity: 1;
-          transform: translateY(0) scale(1);
-        }
-      }
-
-      .quote-estimator[hidden],
-      .quote-estimator__quantity[hidden],
-      .quote-estimator__size[hidden] {
-        display: none;
-      }
-
-      .quote-estimator h2,
-      .quote-estimator__note,
-      .quote-estimate {
-        grid-column: 1 / -1;
-      }
-
-      .quote-estimator h2 {
-        font-size: 25px;
-      }
-
-      .quote-estimator__note {
-        margin: -8px 0 0;
-        color: var(--muted);
-        font-size: 12px;
-        line-height: 1.6;
-      }
-
-      .quote-estimator__quantity,
-      .quote-estimator__size {
-        display: grid;
-        gap: 8px;
-      }
-
-      .quote-estimator input,
-      .quote-estimator select {
-        width: 100%;
-        border: 1px solid var(--rule);
-        border-radius: 0;
-        padding: 13px 14px;
-        background: var(--ink);
-        color: var(--paper);
-        font: inherit;
-      }
-
-      .quote-estimate {
-        margin: 0;
-        color: var(--paper);
-        font-size: 15px;
-        font-weight: 700;
-      }
-
       @media (max-width: 700px) {
         .quote-page {
           padding: 48px 7.1%;
@@ -194,17 +121,6 @@
           grid-template-columns: 1fr;
         }
 
-        .quote-estimator {
-          grid-template-columns: 1fr;
-          padding: 16px;
-        }
-
-        .quote-estimator h2,
-        .quote-estimator__note,
-        .quote-estimate {
-          grid-column: 1;
-        }
-
         .quote-field,
         .quote-field--full,
         .quote-submit,
@@ -213,15 +129,6 @@
         }
       }
 
-      @media (prefers-reduced-motion: reduce) {
-        .quote-estimator:not([hidden]) {
-          animation: none;
-        }
-      }
-
-      :root[data-motion="reduce"] .quote-estimator:not([hidden]) {
-        animation: none;
-      }
     </style>
   </head>
   <body id="top">
@@ -278,30 +185,6 @@
             </select>
           </div>
 
-          <section class="quote-estimator quote-field--full" id="quote-estimator" aria-labelledby="quote-estimator-title" hidden>
-            <h2 id="quote-estimator-title">Rough cost estimate</h2>
-            <p class="quote-estimator__note">
-              These are sample placeholder rates, not CNC Welding &amp; Fabrication prices or a quote.
-              Replace them in <code>quote-calculator.js</code> before using this calculator with customers.
-              Final pricing depends on the project details, materials, and site conditions.
-            </p>
-            <div class="quote-estimator__quantity" id="quote-estimator-quantity" hidden>
-              <label for="estimate-quantity" id="estimate-quantity-label">Approximate quantity</label>
-              <input id="estimate-quantity" type="number" min="1" step="1" inputmode="decimal">
-            </div>
-            <div class="quote-estimator__size" id="quote-estimator-size" hidden>
-              <label for="estimate-size">Approximate project size</label>
-              <select id="estimate-size">
-                <option value="">Select a size</option>
-                <option value="Small">Small</option>
-                <option value="Medium">Medium</option>
-                <option value="Large">Large</option>
-              </select>
-            </div>
-            <p class="quote-estimate" id="quote-estimate" aria-live="polite">Choose a project size to see a sample estimate.</p>
-            <input id="quote-estimate-value" type="hidden" name="quoteEstimate" value="Not calculated">
-          </section>
-
           <div class="quote-field quote-field--full">
             <label for="location">Project location (city or ZIP code) *</label>
             <input id="location" name="location" autocomplete="address-level2" required>
@@ -327,7 +210,7 @@
           </button>
 
           <p class="quote-note">
-            Submitting opens Gmail with your request ready to send. You must be signed in and send the email yourself.
+            Submitting opens your configured email app with your request ready to send. You must send the email yourself.
           </p>
         </form>
       </div>
@@ -355,8 +238,7 @@
           location: "Project location",
           dimensions: "Approximate dimensions",
           timeline: "Desired timeline",
-          details: "Project details",
-          quoteEstimate: "Sample estimate (placeholder rates)"
+          details: "Project details"
         };
         const body = Array.from(formData.entries())
           .map(([key, value]) => `${labels[key]}: ${value || "Not provided"}`)
@@ -364,16 +246,11 @@
 
         // Replace this address with your business email.
         const recipient = "cncweldingfabutah@gmail.com";
-        const gmailUrl = new URL("https://mail.google.com/mail/");
-        gmailUrl.searchParams.set("view", "cm");
-        gmailUrl.searchParams.set("fs", "1");
-        gmailUrl.searchParams.set("to", recipient);
-        gmailUrl.searchParams.set("su", "Test Quote request - " + formData.get("service")); // this does need to be changed to "Quote Request - " but I am testing the email functionality first
-        gmailUrl.searchParams.set("body", body);
-        window.location.href = gmailUrl.toString();
+        const subject = "Test Quote request - " + formData.get("service"); // this does need to be changed to "Quote Request - " but I am testing the email functionality first
+        const mailtoUrl = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.location.href = mailtoUrl;
       });
     </script>
-    <script src="quote-calculator.js"></script>
     <script src="lightbox.js"></script>
     <script src="settings.js"></script>
   </body>
